@@ -11,6 +11,7 @@ export default function Login() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [show, setShow] = useState(false);
 
   const handleLogin = async () => {
     if (!form.email || !form.password) {
@@ -23,17 +24,12 @@ export default function Login() {
     try {
       const res = await API.post("/users/login", form);
 
-      // ✅ check success
       if (res.data.success) {
-        // store user
         sessionStorage.setItem("user", JSON.stringify(res.data.user));
-
-        // 👉 redirect
         navigate("/dashboard");
       } else {
         alert(res.data.message);
       }
-
     } catch (err: any) {
       alert(err?.response?.data?.message || "Login failed");
     }
@@ -42,37 +38,82 @@ export default function Login() {
   };
 
   return (
-    <div className="d-flex justify-content-center align-items-center vh-100 bg-light">
-      <div className="card p-4 shadow" style={{ width: 350 }}>
-        <h3 className="text-center mb-3">Login</h3>
+    <div className="container-fluid vh-100">
+      <div className="row h-100">
 
-        <input
-          type="email"
-          placeholder="Email"
-          className="form-control mb-2"
-          value={form.email}
-          onChange={(e) =>
-            setForm({ ...form, email: e.target.value })
-          }
-        />
+        {/* LEFT SIDE (Brand Panel) */}
+        <div className="col-md-6 d-none d-md-flex bg-dark text-white flex-column justify-content-center align-items-center">
+          <h1 className="fw-bold">Your App</h1>
+          <p className="text-white-50 text-center px-5">
+            Manage your system efficiently with a clean and powerful dashboard.
+          </p>
+        </div>
 
-        <input
-          type="password"
-          placeholder="Password"
-          className="form-control mb-3"
-          value={form.password}
-          onChange={(e) =>
-            setForm({ ...form, password: e.target.value })
-          }
-        />
+        {/* RIGHT SIDE (Login Form) */}
+        <div className="col-md-6 d-flex align-items-center justify-content-center bg-white">
+          <div style={{ width: "100%", maxWidth: "350px" }}>
 
-        <button
-          className="btn btn-primary w-100"
-          onClick={handleLogin}
-          disabled={loading}
-        >
-          {loading ? "Logging in..." : "Login"}
-        </button>
+            <h3 className="fw-bold mb-2">Sign In</h3>
+            <p className="text-muted mb-4">
+              Enter your credentials to continue
+            </p>
+
+            {/* Email */}
+            <div className="form-floating mb-3">
+              <input
+                type="email"
+                className="form-control border-dark"
+                id="email"
+                placeholder="Email"
+                value={form.email}
+                onChange={(e) =>
+                  setForm({ ...form, email: e.target.value })
+                }
+              />
+              <label htmlFor="email">Email</label>
+            </div>
+
+            {/* Password with toggle */}
+            <div className="form-floating mb-2">
+              <input
+                type={show ? "text" : "password"}
+                className="form-control border-dark"
+                id="password"
+                placeholder="Password"
+                value={form.password}
+                onChange={(e) =>
+                  setForm({ ...form, password: e.target.value })
+                }
+              />
+              <label htmlFor="password">Password</label>
+            </div>
+
+            <div className="text-end mb-3">
+              <small
+                className="text-muted"
+                style={{ cursor: "pointer" }}
+                onClick={() => setShow(!show)}
+              >
+                {show ? "Hide Password" : "Show Password"}
+              </small>
+            </div>
+
+            {/* Login Button */}
+            <button
+              className="btn w-100 py-2 mb-3"
+              style={{ backgroundColor: "black", color: "white" }}
+              onClick={handleLogin}
+              disabled={loading}
+            >
+              {loading ? "Signing in..." : "Sign In"}
+            </button>
+
+            {/* Footer */}
+  
+
+          </div>
+        </div>
+
       </div>
     </div>
   );
